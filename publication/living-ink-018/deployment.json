@@ -1,0 +1,35 @@
+{
+  "title": "Paper Water",
+  "version": "0.18.0",
+  "published_date": "2026-12-12",
+  "timezone": "America/Vancouver",
+  "recorded_at": "2026-12-13T05:17:54.192722+00:00",
+  "artwork_revision": "d5f919a160df110eabd6b8f151ffc35a0730eab4",
+  "runtime_sha256": "8952930d64aa4c5e667fe85b0e391303191c0be1bd5bf945966ac4d83aa358bc",
+  "release_id": "df0ae1be659cec9e3b4493d21b4674c743fd711fa9ed9e13d74680d0873506ca",
+  "source_repository": "https://github.com/doctorillumination/chinese-ink",
+  "sites": [
+    {
+      "name": "Fieldworks",
+      "url": "https://fieldworks.space/paper-water/",
+      "gallery": "https://fieldworks.space/",
+      "pull_request": "https://github.com/doctorillumination/fieldworks/pull/56",
+      "publication_commit": "b32bb269da7b360bfbb22a37cff74a504abb2e1a",
+      "merge_commit": "f5dde3699189f76e05436c6f1ab7dbd30130dc96",
+      "production_build": "1c5d6a08-4327-488c-8a85-a8a29760306d",
+      "production_build_success": true,
+      "live_asset_report": "live-fieldworks.json"
+    },
+    {
+      "name": "Cyberdelic Space",
+      "url": "https://cyberdelic.space/fieldworks/paper-water/",
+      "gallery": "https://cyberdelic.space/fieldworks/",
+      "pull_request": "https://github.com/doctorillumination/cyberdelic-space/pull/107",
+      "publication_commit": "54b285522ddfad6801683183e9b5f0857f1b21d9",
+      "merge_commit": "efa7b2f02ae44e3cb010384ba321a10d6be4c570",
+      "production_build": "e1b236d4-d2ee-44db-80f9-ec0a25730afa",
+      "production_build_success": true,
+      "live_asset_report": "live-cyberdelic-space.json"
+    }
+  ]
+}

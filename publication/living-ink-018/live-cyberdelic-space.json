@@ -1,0 +1,153 @@
+{
+  "site": "https://cyberdelic.space/",
+  "verified_at": "2026-12-13T05:17:00.138999+00:00",
+  "viewer": "https://cyberdelic.space/fieldworks/paper-water/",
+  "release_id": "df0ae1be659cec9e3b4493d21b4674c743fd711fa9ed9e13d74680d0873506ca",
+  "gallery_order": [
+    "lumen",
+    "aeria",
+    "everything-is-thinking",
+    "vellum",
+    "workshop",
+    "small-weather",
+    "primitives",
+    "opalia",
+    "undra",
+    "soft-signal",
+    "of-three-musicians",
+    "btc-swarm",
+    "transplant",
+    "paper-water",
+    "at-a-safe-distance"
+  ],
+  "gallery_media": [
+    "fieldworks/images/paper-water.jpg?v=064e1b0a3731",
+    "fieldworks/previews/paper-water.mp4?v=2730fe4412a0"
+  ],
+  "runtime_title": "Paper Water",
+  "source_runtime_sha256": "8952930d64aa4c5e667fe85b0e391303191c0be1bd5bf945966ac4d83aa358bc",
+  "runtime": [
+    {
+      "path": "fieldwork-runtime/paper-water/?v=8952930d64aa",
+      "sha256": "8952930d64aa4c5e667fe85b0e391303191c0be1bd5bf945966ac4d83aa358bc",
+      "exact_file": true,
+      "exact_artwork_scripts_and_styles": true
+    },
+    {
+      "path": "fieldwork-runtime/paper-water/",
+      "sha256": "8952930d64aa4c5e667fe85b0e391303191c0be1bd5bf945966ac4d83aa358bc",
+      "exact_file": true,
+      "exact_artwork_scripts_and_styles": true
+    }
+  ],
+  "files": [
+    {
+      "path": "fieldworks.json",
+      "bytes": 32228,
+      "sha256": "d5ea36d08bfb064428a67ca5cb3b2e3219ddbf3db021b2842d27ce6a5d004abe",
+      "content_type": "application/json"
+    },
+    {
+      "path": "narrations.json",
+      "bytes": 900189,
+      "sha256": "0dea466c6edf99c7b0f195bf5d7e2734f1a65ce33f664b56eedf9a027a48297b",
+      "content_type": "application/json"
+    },
+    {
+      "path": "paper-water-player.css",
+      "bytes": 478,
+      "sha256": "94563d803abd2afa13fade1ae2b7a96848aec02f01178a50a76b6ba74c5053f5",
+      "content_type": "text/css"
+    },
+    {
+      "path": "paper-water-player.js",
+      "bytes": 983,
+      "sha256": "3d7907f1ad6736c2995586982247e180681eeefbca619f05e0ae44fe0b95b68b",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "fieldwork-runtime/paper-water/THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
+      "content_type": "text/plain"
+    },
+    {
+      "path": "fieldworks/sources.json",
+      "bytes": 322841,
+      "sha256": "b297ef1e776b82dd68dc05de19f3ea0aa460073bd3d3e1b782b5bd3052bcf39f",
+      "content_type": "application/json"
+    },
+    {
+      "path": "fieldworks/previews/captures.json",
+      "bytes": 267918,
+      "sha256": "73d2f99403343447fb61ef5f10a262f4102f306b9283ddda2e0bca000fa021b9",
+      "content_type": "application/json"
+    },
+    {
+      "path": "fieldworks/readings/paper-water.md",
+      "bytes": 824,
+      "sha256": "de3a7927023092dd3e79e98afe0d0b260739c37621fef50c98580ae0a66d6464",
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "fieldworks/images/paper-water.jpg?v=064e1b0a3731",
+      "bytes": 66340,
+      "sha256": "064e1b0a37312287d945dc16404f9edfda36ee5169454b8c5343e85091ce948c",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "fieldworks/previews/paper-water.mp4?v=2730fe4412a0",
+      "bytes": 727932,
+      "sha256": "2730fe4412a0dd6d45048dadea47540a5f41dbca78f9ae6b459eb42cade087c8",
+      "content_type": "video/mp4"
+    },
+    {
+      "path": "fieldworks/images/paper-water.jpg",
+      "bytes": 66340,
+      "sha256": "064e1b0a37312287d945dc16404f9edfda36ee5169454b8c5343e85091ce948c",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "fieldworks/previews/paper-water.mp4",
+      "bytes": 727932,
+      "sha256": "2730fe4412a0dd6d45048dadea47540a5f41dbca78f9ae6b459eb42cade087c8",
+      "content_type": "video/mp4"
+    },
+    {
+      "path": "fieldworks/releases/paper-water-df0ae1be659cec9e3b4493d21b4674c743fd711fa9ed9e13d74680d0873506ca.json",
+      "bytes": 5583,
+      "sha256": "0f9e4ae46652621cb969343b2a2865fe40855eedfddb99e57cd313f5814096c1",
+      "content_type": "application/json"
+    },
+    {
+      "path": "audio/lewis/1f7fcce9bfec7a317f88b7e16cba51c2186d40a3c100b1b4aba460a054a047c4.mp3",
+      "bytes": 724076,
+      "sha256": "fc346f55e6d310ed917f34865c24ab578aeef56e85e3fbab4ee3433949fb6e6c",
+      "content_type": "audio/mpeg"
+    },
+    {
+      "path": "audio/readings/1f7fcce9bfec7a317f88b7e16cba51c2186d40a3c100b1b4aba460a054a047c4.md",
+      "bytes": 824,
+      "sha256": "de3a7927023092dd3e79e98afe0d0b260739c37621fef50c98580ae0a66d6464",
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "artwork-bundles.json",
+      "bytes": 95300,
+      "sha256": "0862ef62ef6db6146594e2dc7c0dd495b661e054a95b0a9e473811be4d3b3389",
+      "content_type": "application/json"
+    },
+    {
+      "path": "artwork-bundles/paper-water.zip",
+      "bytes": 945603,
+      "sha256": "a739b6dd20d1cd7a7c550e398d0fc6e41edcaf840529d7598baf1db4af9368b7",
+      "content_type": "application/zip"
+    },
+    {
+      "path": "cyberdelic-space.zip",
+      "bytes": 26200664,
+      "sha256": "f5e55f5ce29606296862413819317801f80923d3e907121cd2cc567485b025e2",
+      "content_type": "application/zip"
+    }
+  ]
+}

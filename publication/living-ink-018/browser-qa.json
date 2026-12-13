@@ -1,0 +1,48 @@
+{
+  "version": "0.18",
+  "date": "2026-12-12",
+  "time_zone": "America/Vancouver",
+  "method": "In-app browser on both public sites. Chrome loaded the same live players and gallery cards, but the locked display paused Chrome animation.",
+  "sites": [
+    {
+      "viewer": "https://fieldworks.space/paper-water/",
+      "viewport": [
+        1280,
+        720
+      ],
+      "fish": 12,
+      "camera_tracking": false,
+      "action": "Click pond centre",
+      "food_dropped": 3,
+      "food_eaten": 3,
+      "remaining": 0,
+      "bite_ripples": 3,
+      "last_bite_simulation_time": 15.4833,
+      "gallery_video_playing": true,
+      "gallery_video_time_samples_seconds": [
+        0.1331,
+        4.2179
+      ]
+    },
+    {
+      "viewer": "https://cyberdelic.space/fieldworks/paper-water/",
+      "viewport": [
+        1278,
+        720
+      ],
+      "fish": 12,
+      "camera_tracking": false,
+      "action": "Click pond centre",
+      "food_dropped": 3,
+      "food_eaten": 3,
+      "remaining": 0,
+      "bite_ripples": 3,
+      "last_bite_simulation_time": 10.7667,
+      "gallery_video_playing": true,
+      "gallery_video_time_samples_seconds": [
+        0.1344,
+        3.3614
+      ]
+    }
+  ]
+}

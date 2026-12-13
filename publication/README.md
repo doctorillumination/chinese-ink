@@ -1,5 +1,7 @@
 # Paper Water publication
 
+On December 12, 2026, [Fieldworks](https://github.com/doctorillumination/fieldworks/pull/56) and [Cyberdelic Space](https://github.com/doctorillumination/cyberdelic-space/pull/107) published Paper Water v0.18. Ink now travels from behind the gills toward the tail. Both galleries use the same 7.5-second preview with 450 distinct frames at 60 fps. The [release folder](living-ink-018/) contains the cover, preview, source manifest, deployment record and public file checks. The original reading and narration remain in place.
+
 The November 10, 2026 thumbnail update is recorded in [thumbnail-60fps](thumbnail-60fps/). The new loop has 450 distinct frames at 60 fps, captured from the artwork canvas with `capture_frames.py`. The records below describe the original November 8 release.
 
 Prepared November 8, 2026, America/Vancouver. Machine timestamps use UTC.

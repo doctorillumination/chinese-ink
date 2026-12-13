@@ -1,0 +1,143 @@
+{
+  "site": "https://fieldworks.space/",
+  "verified_at": "2026-12-13T05:15:25.606086+00:00",
+  "viewer": "https://fieldworks.space/paper-water/",
+  "release_id": "df0ae1be659cec9e3b4493d21b4674c743fd711fa9ed9e13d74680d0873506ca",
+  "gallery_order": [
+    "lumen",
+    "aeria",
+    "walk",
+    "everything-is-thinking",
+    "on-painting",
+    "paper-water",
+    "btc-swarm",
+    "soft-signal",
+    "at-a-safe-distance",
+    "transplant",
+    "vellum",
+    "workshop",
+    "small-weather",
+    "of-three-musicians",
+    "primitives",
+    "opalia",
+    "undra"
+  ],
+  "gallery_media": [
+    "images/paper-water.jpg?v=064e1b0a3731",
+    "previews/paper-water.mp4?v=2730fe4412a0"
+  ],
+  "runtime_title": "Paper Water",
+  "source_runtime_sha256": "8952930d64aa4c5e667fe85b0e391303191c0be1bd5bf945966ac4d83aa358bc",
+  "runtime": [
+    {
+      "path": "fieldwork-runtime/paper-water/?v=8952930d64aa",
+      "sha256": "9e17f0acb2674ce8454f6017b866296118deeae2eeb959b19740e4b9f242c34f",
+      "exact_file": false,
+      "exact_artwork_scripts_and_styles": true
+    },
+    {
+      "path": "fieldwork-runtime/paper-water/",
+      "sha256": "9e17f0acb2674ce8454f6017b866296118deeae2eeb959b19740e4b9f242c34f",
+      "exact_file": false,
+      "exact_artwork_scripts_and_styles": true
+    }
+  ],
+  "files": [
+    {
+      "path": "fieldworks.json",
+      "bytes": 33910,
+      "sha256": "babd72ddd2658caef3609d9be71518535438957e85988c441bcbd99872f27a20",
+      "content_type": "application/json"
+    },
+    {
+      "path": "narrations.json",
+      "bytes": 76234,
+      "sha256": "b7dbd22db06f8da19836a65f0947b80a40914ebd8864c00dd27223ac005a8025",
+      "content_type": "application/json"
+    },
+    {
+      "path": "paper-water-player.css",
+      "bytes": 1282,
+      "sha256": "b6097820acd7c08362d360c3099efb44cbf1661ecfe5cfd7d8187c199f22c07f",
+      "content_type": "text/css"
+    },
+    {
+      "path": "paper-water-player.js",
+      "bytes": 983,
+      "sha256": "3d7907f1ad6736c2995586982247e180681eeefbca619f05e0ae44fe0b95b68b",
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "fieldwork-runtime/paper-water/THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
+      "content_type": "text/plain"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 337205,
+      "sha256": "8631ef4caa8d331e95057adb36b7e3b107c56acfd3d905eeb93e5bc0f87464d2",
+      "content_type": "application/json"
+    },
+    {
+      "path": "previews/captures.json",
+      "bytes": 298122,
+      "sha256": "ee476883ea3e04650c855c815b9556c61afa2a74abd02e64480b8f42d0054e64",
+      "content_type": "application/json"
+    },
+    {
+      "path": "readings/paper-water.md",
+      "bytes": 824,
+      "sha256": "de3a7927023092dd3e79e98afe0d0b260739c37621fef50c98580ae0a66d6464",
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "images/paper-water.jpg?v=064e1b0a3731",
+      "bytes": 66340,
+      "sha256": "064e1b0a37312287d945dc16404f9edfda36ee5169454b8c5343e85091ce948c",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "previews/paper-water.mp4?v=2730fe4412a0",
+      "bytes": 727932,
+      "sha256": "2730fe4412a0dd6d45048dadea47540a5f41dbca78f9ae6b459eb42cade087c8",
+      "content_type": "video/mp4"
+    },
+    {
+      "path": "images/paper-water.jpg",
+      "bytes": 66340,
+      "sha256": "064e1b0a37312287d945dc16404f9edfda36ee5169454b8c5343e85091ce948c",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "previews/paper-water.mp4",
+      "bytes": 727932,
+      "sha256": "2730fe4412a0dd6d45048dadea47540a5f41dbca78f9ae6b459eb42cade087c8",
+      "content_type": "video/mp4"
+    },
+    {
+      "path": "releases/paper-water-df0ae1be659cec9e3b4493d21b4674c743fd711fa9ed9e13d74680d0873506ca.json",
+      "bytes": 5583,
+      "sha256": "0f9e4ae46652621cb969343b2a2865fe40855eedfddb99e57cd313f5814096c1",
+      "content_type": "application/json"
+    },
+    {
+      "path": "audio/lewis/1f7fcce9bfec7a317f88b7e16cba51c2186d40a3c100b1b4aba460a054a047c4.mp3",
+      "bytes": 724076,
+      "sha256": "fc346f55e6d310ed917f34865c24ab578aeef56e85e3fbab4ee3433949fb6e6c",
+      "content_type": "audio/mpeg"
+    },
+    {
+      "path": "audio/readings/1f7fcce9bfec7a317f88b7e16cba51c2186d40a3c100b1b4aba460a054a047c4.md",
+      "bytes": 824,
+      "sha256": "de3a7927023092dd3e79e98afe0d0b260739c37621fef50c98580ae0a66d6464",
+      "content_type": "text/markdown"
+    },
+    {
+      "path": "provenance.json",
+      "bytes": 198088,
+      "sha256": "c3fe2e31d1e546d6511c405cdd684bb8652e815804ed17855b54b0721e499431",
+      "content_type": "application/json"
+    }
+  ]
+}
