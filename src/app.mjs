@@ -81,7 +81,7 @@ let bitingFish = '';
 const cost = { simulation: 0, models: 0, render: 0 };
 function diagnostics() {
   Object.assign(surface.dataset, {
-    version: '0.17', simulationTime: school.time.toFixed(4), count: String(school.fish.length),
+    version: '0.18', simulationTime: school.time.toFixed(4), count: String(school.fish.length),
     fps: measuredFps.toFixed(1), simulationMs: cost.simulation.toFixed(2), modelMs: cost.models.toFixed(2), renderMs: cost.render.toFixed(2),
     rendering: 'ink', geometryDetail: 'pond', inkPrecision: ink.precision,
     foodPieces: String(school.food.remaining), foodEaten: String(school.food.eaten),

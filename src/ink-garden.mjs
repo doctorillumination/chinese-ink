@@ -52,6 +52,7 @@ export class InkGarden {
         varying vec3 vPigment;
         varying float vDepth, vFade;
         ${inkNoise}
+        float stain(float x) { return exp(-x * x); }
         void main() {
           float kind = vPigment.x, seed = vPigment.y, load = vPigment.z;
           vec2 p = (vUv - .5) * (kind < .5 ? 1.18 : 1.05);
@@ -59,13 +60,15 @@ export class InkGarden {
           p += flow * (kind < .5 ? .14 : .085);
           float cloud = fbm2(p * 4.6 + flow * .7 + seed);
           float tooth = noise2(p * vec2(100., 78.) + seed);
-          float alpha, veins, rim;
-          float wick = .014 + noise2(p * 16. + seed + 2.) * .022;
+          float alpha, veins, rim, stroke = 0.;
+          float wick = .022 + noise2(p * 16. + seed + 2.) * .045;
           if (kind < .5) {
             float angle = atan(p.y, p.x), r = length(p);
-            float edge = .405 + sin(angle * 2. + seed) * .027 + cos(angle * 3. + seed * 1.7) * .019;
-            edge += (noise2(p * 9. + seed) - .5) * .075;
-            alpha = 1. - smoothstep(edge - .012, edge + wick, r);
+            float edge = .392 + sin(angle * 2. + seed) * .032 + cos(angle * 3. + seed * 1.7) * .022;
+            edge += (noise2(p * 9. + seed) - .5) * .055;
+            float damp = smoothstep(.27, .70, cloud);
+            alpha = 1. - smoothstep(edge - .021, edge + wick, r);
+            alpha += (1. - alpha) * .33 * damp * (1. - smoothstep(edge, edge + .115, r));
             float fold = sin(p.y * 11. + seed) * .018 + (noise2(vec2(p.y * 14., seed)) - .5) * .025;
             float gap = max(0., -p.y + .035) * (.10 + hash21(vec2(seed, 3.)) * .075);
             float slit = smoothstep(gap - .008, gap + .018, abs(p.x - fold));
@@ -77,41 +80,50 @@ export class InkGarden {
               vec2 axis = vec2(cos(direction), sin(direction));
               float along = dot(p, axis);
               float across = dot(p, vec2(-axis.y, axis.x)) - sin(along * 9. + seed) * .012;
-              veins += exp(-pow(across / (.008 + ink * .008), 2.)) * smoothstep(.06, .25, along) * ink;
+              veins += stain(across / (.006 + ink * .007)) * smoothstep(.06, .25, along) * ink;
             }
-            rim = exp(-pow((r - edge + .023) / .045, 2.)) * (.4 + cloud * .6);
+            rim = stain((r - edge + .036) / .063) * (.4 + cloud * .6);
+            // Two wet crescents fan out around a dot of undiluted ink.
+            float arc = .5 + .5 * sin(2. * angle + seed + cloud * 2.7);
+            stroke = arc * smoothstep(.12, .40, r) * .39 + .38 * stain(r / .049);
+            stroke -= .10 * (1. - damp) * stain((r - .18) / .115);
           } else if (kind > 3.5) {
             float r = length(p * vec2(.90, 1.08));
             float edge = .31 + (noise2(p * 6. + seed) - .5) * .10;
             alpha = 1. - smoothstep(edge - .025, edge + wick, r);
-            veins = 0.; rim = exp(-pow((r - edge + .025) / .055, 2.)) * .5;
+            veins = 0.; rim = stain((r - edge + .025) / .055) * .5;
           } else if (kind < 1.5 || kind > 2.5) {
             float t = vUv.y;
-            float bend = sin(t * 3.14159) * (.025 + hash21(vec2(seed, 1.)) * .13);
-            bend += sin(t * 6.28318) * .025;
+            float bend = sin(t * 3.14159) * (hash21(vec2(seed, 1.)) - .5) * .29;
+            bend += t * t * (hash21(vec2(seed, 2.)) - .5) * .61;
             float across = (vUv.x - .5) * 1.05;
             across += flow.x * .075 * smoothstep(.05, .30, t);
             float bladeT = clamp((t - .17) / .80, 0., 1.);
-            float width = pow(max(0., sin(bladeT * 3.14159)), .76 + hash21(vec2(seed, 4.)) * .25) * (.29 + cloud * .075);
+            float width = pow(max(0., sin(pow(bladeT, .79) * 3.14159)), .75 + hash21(vec2(seed, 4.)) * .36) * (.25 + cloud * .068);
             width *= across < bend ? .84 + noise2(vec2(t * 6., seed)) * .19 : .95 + noise2(vec2(t * 4., seed + 6.)) * .16;
             float distance = abs(across - bend) - width;
             float blade = (1. - smoothstep(-.009, wick, distance)) * smoothstep(.16, .23, t) * (1. - smoothstep(.94, 1., t));
             float petiole = (1. - smoothstep(.012, .039, abs(across - bend))) * (1. - smoothstep(.23, .33, t));
             alpha = max(blade, petiole * .88);
-            veins = exp(-pow((across - bend) / .022, 2.)) * (.25 + noise2(vec2(t * 13., seed)) * .5);
-            rim = exp(-pow((distance + .022) / .042, 2.)) * (.35 + cloud * .65);
+            float lateral = (across - bend) / max(.055, width);
+            float streak = fbm2(vec2(lateral * 4., t * 2.) + seed);
+            stroke = .36 * smoothstep(-.18, .76, lateral + (streak - .5) * 1.4);
+            stroke += .24 * (1. - smoothstep(.18, .62, t)) - .18 * smoothstep(.58, .96, t);
+            veins = -stain((lateral + .24) / .11) * (.4 + cloud);
+            rim = stain((distance + .022) / .042) * (.35 + cloud * .65);
           } else {
             float angle = atan(p.y, p.x), r = length(p);
-            float edge = .33 + sin(angle * 3. + seed) * .045 + cos(angle * 5. + seed * .7) * .027;
+            float edge = .306 + sin(angle * 3. + seed) * .035 + cos(angle * 5. + seed * .7) * .069;
             edge += (noise2(p * 10. + seed) - .5) * .060;
             alpha = 1. - smoothstep(edge - .010, edge + wick, r);
             float midrib = p.x - sin(p.y * 6. + seed) * .025;
-            veins = exp(-pow(midrib / .017, 2.)) * (.35 + cloud * .4);
-            rim = exp(-pow((r - edge + .022) / .042, 2.)) * (.35 + cloud * .65);
+            veins = stain(midrib / .017) * (.35 + cloud * .4);
+            rim = stain((r - edge + .022) / .042) * (.35 + cloud * .65);
+            stroke = .34 * (1. - smoothstep(.04, .32, r));
           }
           float pooling = smoothstep(.37, .70, fbm2(p * 6. + flow + seed * 1.8));
           float wash = fbm2(p * vec2(3., 7.) + seed + 21.);
-          float density = (.035 + cloud * .17 + pooling * .30 + wash * .075 + veins * .055 + rim * .050) * load;
+          float density = max(.023, .015 + cloud * .12 + pooling * .26 + wash * .055 + veins * .10 + rim * .088 + stroke) * load;
           density *= .79 + tooth * .28;
           float dry = smoothstep(.17, .34, fbm2(p * vec2(31., 18.) + seed * 2.));
           alpha *= (.88 + cloud * .12) * mix(.82, 1., dry);
@@ -136,7 +148,7 @@ export class InkGarden {
           float dry = fbm2(vec2(vUv.y * 29., vUv.x * 5.) + vSeed);
           float spread = .19 + noise2(vec2(vUv.y * 33., vSeed)) * .14;
           float edge = smoothstep(0., spread, vUv.x) * (1. - smoothstep(1. - spread, 1., vUv.x));
-          float density = .15 + dry * .25;
+          float density = .14 + dry * .31;
           gl_FragColor = vec4(density, 1., 0., edge * (.34 + dry * .48));
         }
       `,
@@ -252,7 +264,7 @@ export class InkGarden {
         const wobble = Math.sin(t * 9. + seed) * width * .18 + Math.sin(t * 21. + seed * .7) * width * .07;
         const center = a.clone().lerp(b, t).addScaledVector(across, Math.sin(t * Math.PI) * bend + wobble * Math.sin(t * Math.PI));
         const pressure = 1 + Math.sin(t * 9. + seed) * .25 + Math.sin(t * 23. + seed) * .10;
-        const half = width * (.35 + .65 * (1 - t)) * pressure * .5;
+        const half = width * (.35 + .65 * (1 - t)) * pressure * .78;
         rows.push({ point: center, half, weight: weightA + (weightB - weightA) * t });
         for (const side of [-1, 1]) {
           const p = center.clone().addScaledVector(across, half * side);
@@ -278,7 +290,7 @@ export class InkGarden {
     // Pads drift at their petioles while the roots remain beyond the frame.
     const root = at(-.045, .98);
     for (const [u, v, size, angle, load, seed] of [
-      [.025, .81, 2.65, -.30, 1.14, 3.1], [.105, .92, 1.85, .55, .75, 12.8], [-.015, .64, 2.05, -.8, .88, 27.4],
+      [.022, .825, 3.88, -.30, 1.13, 3.1], [.094, .94, 2.40, .55, .62, 12.8], [-.015, .646, 2.55, -.8, .76, 27.4],
     ]) {
       const p = at(u, v), motion = { seed, amplitude: .32 + random(seed, 8) * .16 };
       stem(root, p, .38, .045, seed, motion);
@@ -293,7 +305,7 @@ export class InkGarden {
     for (let i = 0; i < 5; i++) {
       const sign = i % 2 ? -1 : 1;
       const angle = mainAngle + sign * (.72 + random(i, 3) * .45);
-      attachedLeaf(main, .22 + i * .175, angle, 1.05 + random(i, 2) * .45, .29 + random(i, 5) * .18, 40 + i * 3.7, .58 + random(i, 6) * .30);
+      attachedLeaf(main, .22 + i * .175, angle, 1.32 + random(i, 2) * 1.08, .39 + random(i, 5) * .36, 40 + i * 3.7, .58 + random(i, 6) * .57);
     }
     const forkNode = 10, forkRow = main.rows[forkNode];
     const forkEnd = at(.97, .285);
@@ -302,7 +314,7 @@ export class InkGarden {
     const forkAngle = Math.atan2(-(forkEnd.x - forkRow.point.x), forkEnd.z - forkRow.point.z);
     for (let i = 0; i < 3; i++) {
       const angle = forkAngle + (i % 2 ? -.85 : .90) + (random(i, 7) - .5) * .25;
-      attachedLeaf(fork, .28 + i * .28, angle, .82 + random(i, 9) * .33, .25 + random(i, 10) * .14, 63 + i * 4.1, .61 + random(i, 11) * .20);
+      attachedLeaf(fork, .28 + i * .28, angle, 1.04 + random(i, 9) * .86, .36 + random(i, 10) * .24, 63 + i * 4.1, .51 + random(i, 11) * .39);
     }
     const pad = at(.985, .31), padMotion = { seed: 75.2, amplitude: .36 };
     stem(at(1.05, .13), pad, -.2, .032, 75.2, padMotion);
@@ -313,8 +325,8 @@ export class InkGarden {
     const reedA = at(1.025, .955), reedB = at(.925, .835);
     const reed = stem(reedA, reedB, -.17, .031, 121.3, reedMotion);
     const reedAngle = Math.atan2(-(reedB.x - reedA.x), reedB.z - reedA.z);
-    attachedLeaf(reed, .55, reedAngle + .8, .86, .24, 124.1, .56);
-    attachedLeaf(reed, .91, reedAngle - .7, .72, .26, 129.4, .68);
+    attachedLeaf(reed, .55, reedAngle + .8, 1.47, .41, 124.1, .56);
+    attachedLeaf(reed, .91, reedAngle - .7, 1.19, .39, 129.4, .68);
 
     for (const [u, v, size, angle, load, seed] of [
       [.285, .825, 1.22, .4, .57, 135.], [.79, .335, 1.02, -.75, .68, 149.],

@@ -1,0 +1,15 @@
+{
+  "width": 1280,
+  "height": 960,
+  "kind": "fixed-step Chrome canvas",
+  "fps": 60,
+  "frames": 990,
+  "warmup": 15,
+  "feedAt": 7,
+  "simulationTime": "16.2500",
+  "foodEaten": "3",
+  "biteRipples": "3",
+  "source_runtime_sha256": "8952930d64aa4c5e667fe85b0e391303191c0be1bd5bf945966ac4d83aa358bc",
+  "distinctDecodedFrames": 990,
+  "videoSha256": "0963a30b8df8762d358393e2dd5dcb09cfdabecd54154c7647542cf4213bb895"
+}

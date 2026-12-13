@@ -147,32 +147,44 @@ export const rippleGeometryGLSL = `
 
 export const rippleGLSL = `
   ${rippleGeometryGLSL}
+  float dab(float distance, float width) {
+    float r = distance / width;
+    return exp(-r * r);
+  }
   vec4 waterRipple(vec2 surface) {
     vec2 push = vec2(0.);
     float ink = 0., light = 0.;
+    float strokeWidth = max(.016, length(fwidth(surface)) * .58);
     for (int i = 0; i < ${RIPPLE_COUNT}; i++) {
       if (uRipples[i].w <= 0.) continue;
+      float age = uRipples[i].z;
+      float radius = age * ${RIPPLE_SPEED.toFixed(2)} * uRippleShapes[i].w;
+      // Outside the widest distorted front even the soft envelope has decayed.
+      if (abs(length(surface - uRipples[i].xy) - radius) > 4.6 + radius * .22) continue;
       vec4 geometry = rippleGeometry(surface, i);
-      float r = geometry.z, age = uRipples[i].z, angle = geometry.w;
-      float front = r - age * ${RIPPLE_SPEED.toFixed(2)} * uRippleShapes[i].w;
+      float angle = geometry.w;
+      float front = geometry.z - radius;
+      if (abs(front) > 4.5) continue;
       float life = uRippleLives[i];
       float fade = exp(-age * .26) * smoothstep(0., .18, age) * (1. - smoothstep(life - 1.8, life, age)) * uRipples[i].w;
       float envelope = exp(-front * front / 1.2) * fade;
       push += geometry.xy * cos(front * 5.7) * envelope;
-      float ragged = life < 6. ? 0. : (noise2(surface * 3.8 + float(i) * 19.) - .5) * .08;
-      float width = max(.018, fwidth(r) * .8);
-      float brush = life < 6. ? .65 : smoothstep(.18, .70, fbm2(surface * 2.1 + float(i) * 7.));
+      if (front > .55 || front < (life < 6. ? -.55 : -2.)) continue;
+      float ragged = (noise2(surface * 3.8 + float(i) * 19.) - .5) * .065;
+      float stroke = sin(angle * 3. + uRippleShapes[i].z) * .16;
+      float brush = smoothstep(.27, .69, fbm2(surface * 1.16 + float(i) * 7.) + stroke);
+      float width = strokeWidth * (.68 + .99 * brush);
       float facing = dot(geometry.xy, vec2(-.55, -.835));
       for (int band = 0; band < 3; band++) {
         if (band > 0 && life < 6.) continue;
         float j = float(band);
         float f = front + j * .64 + sin(angle * (2. + j) + uRippleShapes[i].z + j * 1.7) * j * .065 + ragged;
-        float weight = exp(-j * .85) * fade * (.12 + brush * .88);
-        float marks = exp(-pow(f / (width * (1. + j * .3)), 2.));
+        float weight = exp(-j * .85) * fade * (.065 + brush * .935);
+        float marks = dab(f, width * (1. + j * .3));
         float softEdge = width * 2. + .025;
-        float relief = (exp(-pow((f + .055) / softEdge, 2.)) - exp(-pow((f - .065) / softEdge, 2.))) * facing;
-        ink += (marks * .020 + max(0., -relief) * .032) * weight;
-        light += max(0., relief) * weight * .040;
+        float relief = (dab(f + .055, softEdge) - dab(f - .065, softEdge)) * facing;
+        ink += (marks * .040 + max(0., -relief) * .048) * weight * (life < 6. ? 2.1 : 1.);
+        light += max(0., relief) * weight * .072;
       }
     }
     return vec4(push, ink, light);

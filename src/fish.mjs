@@ -1,9 +1,19 @@
 import * as THREE from '../vendor/three.module.js';
 import { fishWaterDepth } from './water.mjs';
 import { BODY_LENGTH, JOINT_COUNT, clamp } from './simulation.mjs';
-import { createInkMaterial, inkVariantForFish } from './ink-material.mjs';
+import { createInkMaterial, createFlankWash, inkVariantForFish } from './ink-material.mjs';
 
 const mix = (a, b, t) => a + (b - a) * t;
+
+// Compare tangents on either side of a ring. A positive bend compresses
+// its right flank. Sample a broad arc so individual joints never print.
+export function strokeBend(spine, s) {
+  const n = spine.length - 1, i = clamp(Math.round(s * n), 3, n - 3);
+  const a = spine[i - 3], b = spine[i], c = spine[i + 3];
+  const ax = a.x - b.x, az = a.z - b.z, bx = b.x - c.x, bz = b.z - c.z;
+  const turn = (az * bx - ax * bz) / Math.max(.00001, Math.hypot(ax, az) * Math.hypot(bx, bz));
+  return Math.tanh(turn * 3.6);
+}
 const PROFILE = [
   [0, 0.058, 0.075, 0.058], [0.045, 0.16, 0.14, 0.115],
   [0.13, 0.278, 0.255, 0.205], [0.26, 0.375, 0.345, 0.26],
@@ -41,6 +51,22 @@ function dynamicGeometry(count, indices) {
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage));
   if (indices) g.setIndex(indices);
   return g;
+}
+
+// Each pair starts just inside the outline. The other end will lie farther
+// down the curved back, still carrying the width of its upstream source.
+function flankGeometry(rings) {
+  const indices = [], coords = [];
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < rings; i++) {
+      const s = i / (rings - 1), a = coords.length / 3;
+      coords.push(s, 0, side, s, 1, side);
+      if (i + 1 < rings) indices.push(a, a + 1, a + 2, a + 1, a + 2, a + 3);
+    }
+  }
+  const geometry = dynamicGeometry(coords.length / 3, indices);
+  geometry.setAttribute('aInk', new THREE.Float32BufferAttribute(coords, 3).setUsage(THREE.DynamicDrawUsage));
+  return geometry;
 }
 
 export class ProceduralFish {
@@ -90,6 +116,7 @@ export class ProceduralFish {
     rest[(count + 1) * 3] = 1;
     this.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     this.geometry.setAttribute('aInk', new THREE.BufferAttribute(rest, 3));
+    this.geometry.setAttribute('aBend', new THREE.BufferAttribute(new Float32Array(count + 2), 1).setUsage(THREE.DynamicDrawUsage));
     this.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0.035 });
     this.body = new THREE.Mesh(this.geometry, this.material);
     this.body.castShadow = true;
@@ -159,7 +186,11 @@ export class ProceduralFish {
     this.inkMaterial = createInkMaterial(simulation.id ?? 0);
     this.inkFinMaterial = createInkMaterial(simulation.id ?? 0, true);
     this.inkVariant = inkVariantForFish(simulation.id ?? 0);
-    this.inkRayMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: this.inkVariant.rays, toneMapped: false });
+    this.flanks = new THREE.Mesh(flankGeometry(this.rings), createFlankWash(simulation.id ?? 0, this.inkMaterial));
+    this.flanks.frustumCulled = false;
+    this.flanks.visible = false;
+    this.flanks.renderOrder = -1;
+    this.group.add(this.flanks);
     this.inkEyeMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
     this.inkDetailMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: this.inkVariant.details, toneMapped: false });
     this.inkMouthMaterial = this.inkDetailMaterial.clone();
@@ -168,7 +199,27 @@ export class ProceduralFish {
     this.pointValue = new THREE.Vector3();
     this.bodyProfiles = Array.from({ length: this.rings }, (_, i) => profile(i / (this.rings - 1)));
     this.radialDirections = Array.from({ length: this.radials }, (_, j) => [Math.cos(j / this.radials * Math.PI * 2), Math.sin(j / this.radials * Math.PI * 2)]);
+    const gillCount = this.gills[0].line.geometry.attributes.position.count;
+    this.gillPoints = Array.from({ length: gillCount }, (_, i) => {
+      const angle = mix(-.72, 1.2, i / (gillCount - 1));
+      const s = .183 + .033 * Math.cos(angle), [w, h, b] = profile(s);
+      return [s, Math.cos(angle) * (w + .004), Math.sin(angle) * (angle >= 0 ? h : b)];
+    });
+    this.segmentAxes = Array.from({ length: JOINT_COUNT - 1 }, () => ({
+      forward: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3(),
+    }));
     this.update();
+  }
+
+  updateAxes() {
+    const spine = this.sim.spine;
+    for (let i = 0; i < this.segmentAxes.length; i++) {
+      const a = spine[i], b = spine[i + 1];
+      const { forward, right, up } = this.segmentAxes[i];
+      forward.set(a.x - b.x, a.y - b.y, a.z - b.z).normalize();
+      right.set(-forward.z, 0, forward.x).normalize();
+      up.crossVectors(right, forward).normalize();
+    }
   }
 
   frame(s) {
@@ -180,11 +231,12 @@ export class ProceduralFish {
     const a = spine[i];
     const b = spine[i + 1];
     const { center, forward, right, up } = this.localFrame;
-    forward.set(a.x - b.x, a.y - b.y, a.z - b.z).normalize();
+    const axes = this.segmentAxes[i];
+    forward.copy(axes.forward);
+    right.copy(axes.right);
+    up.copy(axes.up);
     center.set(mix(a.x, b.x, f), mix(a.y, b.y, f), mix(a.z, b.z, f));
     if (s > 1) center.addScaledVector(forward, -(s - 1) * this.sim.bodyLength);
-    right.set(-forward.z, 0, forward.x).normalize();
-    up.crossVectors(right, forward).normalize();
     return this.localFrame;
   }
 
@@ -193,9 +245,49 @@ export class ProceduralFish {
     return this.pointValue.copy(f.center).addScaledVector(f.right, right * this.sim.scale).addScaledVector(f.up, height * this.sim.scale);
   }
 
+  updateFlanks() {
+    const sim = this.sim;
+    const speed = clamp(sim.speed / (sim.bodyLength * .53), 0, 1);
+    this.inkMaterial.uniforms.uFlow.value.set(speed, sim.distance / sim.bodyLength);
+    const points = this.flanks.geometry.attributes.position;
+    const mask = this.flanks.geometry.attributes.aInk;
+    let index = 0;
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < this.rings; i++) {
+        const s = i / (this.rings - 1), width = this.bodyProfiles[i][0];
+        const inner = this.v1.copy(this.point(s, side * width * .86, -.018));
+        const forward = this.v2.copy(this.localFrame.forward);
+        const bend = this.geometry.attributes.aBend.getX(i * this.radials);
+        const sweep = speed * (.195 + .095 * sim.effort) * (1 - s * .68);
+        const edge = width + speed * (.222 + .070 * side * bend) * (1 - .44 * s);
+        const outer = this.point(s + sweep, side * edge, -.018);
+        // In a hairpin, following a later section of the spine can point
+        // upstream. Keep the pull behind the local tangent and fade folds
+        // that curl back onto the head.
+        const drift = (outer.x - inner.x) * forward.x + (outer.z - inner.z) * forward.z;
+        const minDrift = sweep * sim.bodyLength * .45;
+        if (drift > -minDrift) outer.addScaledVector(forward, -(drift + minDrift) / (1 - forward.y ** 2));
+        const dx = outer.x - inner.x, dz = outer.z - inner.z;
+        const x = sim.x - inner.x, z = sim.z - inner.z;
+        const nearest = clamp((x * dx + z * dz) / Math.max(1e-8, dx * dx + dz * dz), 0, 1);
+        const clearance = Math.hypot(x - nearest * dx, z - nearest * dz) / sim.bodyLength;
+        const visibility = side * clamp((clearance - .215) / .11, 0, 1);
+        mask.setZ(index, visibility);
+        mask.setZ(index + 1, visibility);
+        points.setXYZ(index++, inner.x, inner.y, inner.z);
+        points.setXYZ(index++, outer.x, outer.y, outer.z);
+      }
+    }
+    points.needsUpdate = mask.needsUpdate = true;
+  }
+
   makeFin(spec) {
     const nu = this.detail === 'pond' ? (spec.type === 'tail' ? 16 : 12) : (spec.type === 'tail' ? 20 : 16);
     const nv = this.detail === 'pond' ? 6 : 9;
+    if (spec.type === 'dorsal' || spec.type === 'anal') {
+      const dorsal = spec.type === 'dorsal';
+      spec.profile = Array.from({ length: nu + 1 }, (_, i) => profile(mix(dorsal ? .27 : .65, dorsal ? .77 : .85, i / nu)));
+    }
     const indices = [];
     const rayIndices = [];
     for (let i = 0; i < nu; i++) {
@@ -214,6 +306,7 @@ export class ProceduralFish {
       const index = (i * (nv + 1) + j) * 3;
       inkUV[index] = i / nu;
       inkUV[index + 1] = j / nv;
+      inkUV[index + 2] = spec.type === 'tail' ? 2 : (spec.side ?? 0);
     }
     geometry.setAttribute('aInk', new THREE.BufferAttribute(inkUV, 3));
     const mesh = new THREE.Mesh(geometry, this.finMaterial);
@@ -233,7 +326,8 @@ export class ProceduralFish {
       const slow = clamp(1 - sim.speed / (sim.bodyLength * 0.55), 0, 1);
       const inside = Math.max(0, sim.omega * spec.side);
       const spread = clamp(0.49 + slow * 0.36 + sim.effort * 0.15 + inside * 0.37 + sim.braking * 0.32, 0.35, 1.15);
-      const radius = spec.length * (0.83 + Math.sin(u * Math.PI) * 0.17) * v;
+      const flex = this.style === 'ink' ? Math.sin(phase * .63 - u * 1.2 - v * 1.5 + spec.side * .3) : 0;
+      const radius = spec.length * (0.83 + Math.sin(u * Math.PI) * 0.17) * v * (1 + flex * .115 * v);
       const s = spec.s + (Math.sin(theta) * radius + (1 - sim.effort) * radius * 0.38) / BODY_LENGTH;
       const paddle = Math.sin(phase * 0.63 - u * 1.2 - v * 0.7 + spec.side * 0.3) * (0.035 + slow * 0.075) * v;
       return this.point(s, spec.side * (spec.width + Math.cos(theta) * radius * spread), spec.height - radius * 0.16 + paddle);
@@ -241,7 +335,8 @@ export class ProceduralFish {
     if (spec.type === 'dorsal' || spec.type === 'anal') {
       const dorsal = spec.type === 'dorsal';
       const s = mix(dorsal ? 0.27 : 0.65, dorsal ? 0.77 : 0.85, u);
-      const body = profile(s);
+      const row = u * (spec.profile.length - 1);
+      const body = spec.profile[row] ?? profile(s);
       const outline = (dorsal ? 0.27 : 0.13) * Math.pow(Math.sin(u * Math.PI), 0.85);
       const y = (dorsal ? body[1] * 0.93 + outline * v : -body[2] * 0.92 - outline * v);
       const lag = Math.sin(phase - s * 5.8 - v * 0.8) * sim.effort * 0.045 * v;
@@ -251,8 +346,14 @@ export class ProceduralFish {
     const s = 0.985 + (0.165 + 0.085 * Math.pow(lobe, 1.7)) * v;
     const y = (u - 0.5) * mix(0.09, 1.02, v);
     const lag = Math.sin(phase - 5.8 - v * 1.1) * (0.022 + sim.effort * 0.17) * v;
-    // A slight cup gives the vertical caudal fin volume when viewed from above.
-    return this.point(s, lag + Math.sin(u * Math.PI) * v * 0.045, y);
+    const cup = lag + Math.sin(u * Math.PI) * v * .045;
+    if (this.style !== 'ink') return this.point(s, cup, y);
+    // Let the two tips part and fold behind the stroke of the spine.
+    const lift = Math.sin(phase - 5.8 - v * 1.7);
+    const spread = (.35 + .075 * lift + sim.braking * .08) * v * (1.28 - .28 * v);
+    const curl = Math.sin(phase - 5.8 - v * 2.9) * (.054 + .12 * sim.effort) * v * v;
+    const point = .055 * Math.sin(u * Math.PI * 2) ** 2 + .018 * (2 * u - 1) * lift;
+    return this.point(s + point * v * v, cup + curl + (2 * u - 1) * spread, y);
   }
 
   update() {
@@ -263,14 +364,20 @@ export class ProceduralFish {
     this.spineGroup.position.y = this.group.position.y;
     this.inkMaterial.uniforms.uDepth.value = this.inkDepth;
     this.inkFinMaterial.uniforms.uDepth.value = this.inkDepth;
-    for (const material of [this.inkRayMaterial, this.inkEyeMaterial, this.inkDetailMaterial, this.inkMouthMaterial]) material.color.setRGB(1, 1, this.inkDepth);
+    for (const material of [this.inkEyeMaterial, this.inkDetailMaterial, this.inkMouthMaterial]) material.color.setRGB(1, 1, this.inkDepth);
+    for (const material of [this.inkMaterial, this.inkFinMaterial]) {
+      material.uniforms.uMotion.value.set(sim.phase, sim.effort, sim.time);
+    }
     this.inkMouthMaterial.opacity = mix(this.inkVariant.details, .50, bite);
     this.inkMaterial.uniforms.uSubmerge.value = clamp(.90 + sim.y * .16, .65, 1.05);
     this.inkFinMaterial.uniforms.uSubmerge.value = this.inkMaterial.uniforms.uSubmerge.value;
     sim.updateSpine();
+    this.updateAxes();
     const positions = this.geometry.attributes.position;
+    const bends = this.geometry.attributes.aBend;
     for (let i = 0; i < this.rings; i++) {
       const s = i / (this.rings - 1);
+      bends.array.fill(strokeBend(sim.spine, s), i * this.radials, (i + 1) * this.radials);
       const [width, back, belly] = this.bodyProfiles[i];
       const frame = this.frame(s);
       const pucker = bite * Math.pow(Math.max(0, 1 - s / .085), 2);
@@ -286,13 +393,18 @@ export class ProceduralFish {
       }
     }
     const cap = this.rings * this.radials;
+    bends.setX(cap, bends.getX(0));
+    bends.setX(cap + 1, bends.getX(cap - 1));
+    bends.needsUpdate = true;
+    if (this.flanks.visible) this.updateFlanks();
     const head = sim.spine[0];
     const tail = sim.spine[sim.spine.length - 1];
     const nose = this.frame(0).forward, reach = bite * .025 * sim.scale;
     positions.setXYZ(cap, head.x + nose.x * reach, head.y + nose.y * reach, head.z + nose.z * reach);
     positions.setXYZ(cap + 1, tail.x, tail.y, tail.z);
     positions.needsUpdate = true;
-    this.geometry.computeVertexNormals();
+    // Ink uses the brush coordinates directly. Only the lit study needs normals.
+    if (this.style !== 'ink') this.geometry.computeVertexNormals();
     for (const fin of this.fins) {
       const p = fin.geometry.attributes.position;
       for (let i = 0; i <= fin.nu; i++) {
@@ -302,7 +414,8 @@ export class ProceduralFish {
         }
       }
       p.needsUpdate = true;
-      if (this.style !== 'ink') fin.geometry.computeVertexNormals();
+      if (this.style === 'ink') continue;
+      fin.geometry.computeVertexNormals();
       const rays = fin.rays.geometry.attributes.position;
       for (let k = 0; k < fin.rayIndices.length; k++) {
         const i = fin.rayIndices[k];
@@ -322,10 +435,8 @@ export class ProceduralFish {
     for (const { line, side } of this.gills) {
       const p = line.geometry.attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const a = mix(-0.72, 1.2, i / (p.count - 1));
-        const s = 0.183 + 0.033 * Math.cos(a);
-        const [w, h, b] = profile(s);
-        const point = this.point(s, side * Math.cos(a) * (w + 0.004), Math.sin(a) * (a >= 0 ? h : b));
+        const [s, width, height] = this.gillPoints[i];
+        const point = this.point(s, side * width, height);
         p.setXYZ(i, point.x, point.y, point.z);
       }
       p.needsUpdate = true;
@@ -378,12 +489,14 @@ export class ProceduralFish {
 
   setStyle(style) {
     this.style = style;
+    this.flanks.visible = style === 'ink';
+    for (const fin of this.fins) fin.rays.visible = style === 'study';
     if (style === 'study') {
       for (const [object, material] of this.studyMaterials) object.material = material;
       return;
     }
     this.body.material = this.inkMaterial;
-    for (const fin of this.fins) { fin.mesh.material = this.inkFinMaterial; fin.rays.material = this.inkRayMaterial; }
+    for (const fin of this.fins) fin.mesh.material = this.inkFinMaterial;
     for (const { eye, pupil } of this.eyes) { eye.material = this.inkEyeMaterial; pupil.material = this.inkEyeMaterial; }
     for (const { line } of this.gills) line.material = this.inkDetailMaterial;
     this.mouth.material = this.inkMouthMaterial;
@@ -402,7 +515,7 @@ export class ProceduralFish {
     }
     for (const geometry of geometries) geometry.dispose();
     for (const material of this.studyMaterials.values()) materials.add(material);
-    for (const material of [this.inkMaterial, this.inkFinMaterial, this.inkRayMaterial, this.inkEyeMaterial, this.inkDetailMaterial, this.inkMouthMaterial]) materials.add(material);
+    for (const material of [this.inkMaterial, this.inkFinMaterial, this.inkEyeMaterial, this.inkDetailMaterial, this.inkMouthMaterial]) materials.add(material);
     for (const material of materials) material.dispose();
   }
 }

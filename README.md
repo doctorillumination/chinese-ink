@@ -1,6 +1,6 @@
 # Paper Water
 
-Paper Water is a self-contained browser artwork, version 0.17, November 8, 2026. Twelve fish swim through an ink-painted pond with textured paper, drifting plants, submerged fragments, optical depth, and gentle surface ripples. The artwork fills the browser viewport from a fixed, directly overhead camera. There are no visible labels, menus, buttons, measurements, or settings.
+Paper Water is a self-contained browser artwork, version 0.18, December 12, 2026. Twelve fish swim through an ink-painted pond with textured paper, drifting plants, submerged fragments, optical depth, and gentle surface ripples. The artwork fills the browser viewport from a fixed, directly overhead camera. There are no visible labels, menus, buttons, measurements, or settings.
 
 Click or tap to drop three small ink blots of food and send ripples across the water. Nearby fish notice promptly, approach the food, rise toward the surface, slow at the blots, and place their snouts against them to eat. Drag to stir the water without dropping food. Keyboard users can focus the pond and press Enter to feed its centre. Interaction never rotates or zooms the view.
 
@@ -22,25 +22,29 @@ Feeding selects a nearby fish using travel distance and heading. Up to two other
 
 Food remains at the spot where it lands. A bite requires slow movement, a near-surface fish, and brief contact inside a small region directly in front of the mouth. Passing with a flank or tail does not count. Each swallowed blot shrinks away over 0.24 seconds at the snout. Each confirmed bite now adds a brief opening and closing of the snout and one tiny, uneven ripple at the mouth. The lip tips toward the surface so the movement reads from the overhead view. The fish can then make another small adjustment to the next blot. Up to four patches can be active, and uneaten food fades after 28 simulated seconds. Fish never teleport to food.
 
-Swimming, schooling, startup, and food-contact logic are unchanged from v0.16. A paired 40-second school run, including feeding, matches exactly. The new mouth motion is a rendering effect and returns to the previous resting geometry between bites. Bite ripples use the bounded existing water system and do not replace click waves.
+Swimming, schooling, startup, and food-contact logic are unchanged from v0.17. A paired 40-second school run, including feeding, matches exactly. The mouth motion is a rendering effect and returns to the previous resting geometry between bites. Bite ripples use the bounded existing water system and do not replace click waves.
 
 This is an artistic motion model with simplified propulsion and optical water effects. It does not solve full fluid pressure or light transport. Collision checks cover selected configurations and finite simulation windows.
 
 ## Ink and water
 
-Fish retain the hollow, pale, blotched, and dark ink families, readable fins, soft wet margins, and body-attached pigment patterns. Deeper fish fade and refract while retaining body definition. The paper combines irregular fibres, fine grain, and soft pulp clouds. Broad surface light and uneven ripple highlights suggest the water above the fish.
+Each fish carries its own wash. A bend loads the inside of the curve with ink and opens the outside into streaks of paper. The pale fish have broken outlines. Darker fish carry pools of ink with diluted edges. The fins open in small groups of brush marks, and the two tips of the tail fold behind each beat.
+
+The wet stroke begins behind the gills. It follows the curve of the spine toward the tail, stretching as the fish accelerates and settling as it slows. Distance travelled drives the movement of the pigment through each stroke. Tight turns shorten the wash near the head. At the snout the edge softens inward, leaving the water ahead clear. Each frame is drawn afresh so ink cannot build up behind the school.
+
+The paper stores a fixed pattern of grain, fibres, and absorbency. Water moving above it lifts the ink in broken arcs of light. Deeper fish fade and refract while retaining body definition.
 
 Near-surface fish emit occasional faint ripples without interaction. Click ripples have seeded variation in stretch, orientation, drift, spacing, and speed. The shared wave field refracts fish and gently moves floating leaves. Rooted stems remain connected. Surface plants and submerged objects retain their different optical depths and motion.
 
 ## Edit, verify, or host
 
-Run `npm install` and `npm run build` to rebuild the single HTML file after source changes. Run `npm run check` for the 38 motion, geometry, schooling, occupancy, rhythm, feeding, plants, depth, and ripple checks. `node tools/verify-edition.mjs` checks motion and bite timing against v0.16, unchanged resting geometry, and one ripple per confirmed bite. Results and Chrome evidence are under `verification/`.
+Run `npm install` and `npm run build` to rebuild the single HTML file after source changes. Run `npm run check` for the 39 motion, geometry, schooling, occupancy, rhythm, feeding, plants, depth, and ripple checks. `node tools/verify-edition.mjs` compares motion, bite timing, body geometry, gills, and fin anchors against v0.17. It also checks the new fin movement and one ripple per confirmed bite. Results and Chrome evidence are under `verification/`.
 
 The simulation is in `src/simulation.mjs`, `src/school.mjs`, `src/rhythm.mjs`, and `src/pond-life.mjs`. Procedural fish geometry is in `src/fish.mjs`, with the short bite envelope in `src/bite-feedback.mjs`. Ink, water, and plants are in `src/ink-material.mjs`, `src/ink-renderer.mjs`, `src/ink-garden.mjs`, and `src/water.mjs`. `src/app.mjs`, `src/shell.html`, and `src/style.css` provide the full-viewport artwork and pointer interaction. Source APIs retain development capabilities, but the current artwork exposes no inspection interface.
 
 Earlier editions are preserved under `archive/` with SHA-256 manifests. The complete v0.14 edition retains the earlier inspection interface; v0.15 preserves the first interface-free edition. The reference artwork prompted the investigation; its source code was not copied.
 
-Paper Water is published on [Fieldworks](https://fieldworks.space/paper-water/) and [Cyberdelic Space](https://cyberdelic.space/fieldworks/paper-water/). Both open as a full-screen ink pond with no visible text or controls. The galleries provide a separate About and listen link for the optional introduction.
+The previous edition, v0.17, is preserved in `archive/v0.17-paper-water/` and published on [Fieldworks](https://fieldworks.space/paper-water/) and [Cyberdelic Space](https://cyberdelic.space/fieldworks/paper-water/). Both open as a full-screen ink pond with no visible text or controls. The galleries provide a separate About and listen link for the optional introduction.
 
 To host another copy, upload `index.html` to a static web host and serve it as HTML. No host-side build or application server is required. Publication sources, release hashes, and verification records are under `publication/`.
 

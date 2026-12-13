@@ -173,3 +173,40 @@ test('confirmed bites open the snout gently without moving the swimming body or 
   assert.deepEqual(snapshot(), idle, 'the mouth and snout return exactly to their resting geometry');
   fish.dispose();
 });
+
+test('wet strokes follow the spine toward the tail and settle at rest', () => {
+  const sim = new FishSimulation({ turn: .77, amplitude: 1.4 });
+  const fish = new ProceduralFish(new THREE.Scene(), sim, 'pond');
+  fish.setStyle('ink');
+  const { position, aInk } = fish.flanks.geometry.attributes;
+  const flow = fish.flanks.material.uniforms.uFlow.value;
+  let fast = 0, curved = 0;
+  for (let pose = 0; pose < 96; pose++) {
+    if (pose === 32) sim.params.turn = -.93;
+    if (pose === 60) sim.params.turn = .69;
+    advance(sim, .1);
+    fish.update();
+    assert.equal(flow.y, sim.distance / sim.bodyLength);
+    assert.ok(flow.x >= 0 && flow.x <= 1);
+    if (flow.x > .5) fast++;
+    for (let i = 0; i < position.count; i += 2) {
+      const s = aInk.getX(i);
+      if (s < .23 || s >= 1) continue;
+      const { forward } = fish.frame(s);
+      const dx = position.getX(i + 1) - position.getX(i);
+      const dz = position.getZ(i + 1) - position.getZ(i);
+      assert.ok(dx * forward.x + dz * forward.z < 1e-5, 'stroke must never project upstream');
+      if (Math.abs(aInk.getZ(i)) > .001) {
+        const x = sim.x - position.getX(i), z = sim.z - position.getZ(i);
+        const t = Math.min(1, Math.max(0, (x * dx + z * dz) / Math.max(1e-8, dx * dx + dz * dz)));
+        assert.ok(Math.hypot(x - t * dx, z - t * dz) >= .214 * sim.bodyLength);
+      }
+    }
+    if (fish.geometry.attributes.aBend.array.some(v => Math.abs(v) > .65)) curved++;
+  }
+  assert.ok(fast > 0 && curved > 0);
+  sim.speed = 0;
+  fish.update();
+  assert.equal(flow.x, 0);
+  fish.dispose();
+});
